@@ -1,0 +1,47 @@
+name: Release v426 world flags test
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-world-v426.yml'
+      - 'scripts/world-v426/**'
+permissions:
+  contents: write
+concurrency:
+  group: release-world-v426
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MONO_PATH: /usr/lib/mono/4.5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y mono-devel libmono-cecil-private-cil
+          python -m pip install Pillow
+      - name: Build and verify optional APK
+        run: |
+          python - <<'PY'
+          import glob,subprocess
+          matches=sorted(glob.glob('/usr/lib/mono/gac/Mono.Cecil/0.11*/Mono.Cecil.dll'))
+          if not matches:raise SystemExit('Mono.Cecil 0.11 is missing')
+          subprocess.run(['python','scripts/world-v426/prepare_release.py','--output','output','--cecil',matches[-1]],check=True)
+          PY
+      - name: Publish optional beta release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v426 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release v426 already exists; refusing to replace it.'
+            exit 1
+          fi
+          gh release create v426 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'War Wings Project Beta v426 - World flags and squadron UI test' \
+            --notes-file output/RELEASE_NOTES.md --prerelease --latest=false \
+            output/War_Wings_Restoration_v426_WORLD_FLAGS_FIRMADA.apk \
+            output/latest.json output/SHA256SUMS.txt output/validation.json
