@@ -1,0 +1,43 @@
+name: Build gamepad candidate v424
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/gamepad-v424/**
+      - .github/workflows/release-gamepad-v424.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-gamepad-v424
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install managed assembly readers
+        run: python -m pip install dnfile==0.18.0 dncil==1.0.2
+      - name: Build and verify signed APK
+        run: python scripts/gamepad-v424/prepare_release.py --output output
+      - name: Publish optional controller test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v424 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release v424 already exists; refusing to replace it.'
+            exit 1
+          fi
+          gh release create v424 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title 'War Wings Restoration v424 - Gamepad test' \
+            --notes-file output/RELEASE_NOTES.md \
+            --prerelease --latest=false \
+            output/War_Wings_Restoration_v424_GAMEPAD_FIRMADA.apk \
+            output/latest.json output/SHA256SUMS.txt output/validation.json
