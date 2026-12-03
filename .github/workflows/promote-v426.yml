@@ -1,0 +1,62 @@
+name: Make v426 official and required
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/promote-v426.yml'
+      - 'scripts/official-v426/**'
+permissions:
+  contents: write
+concurrency:
+  group: official-v426
+  cancel-in-progress: false
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Prepare and verify required updater metadata
+        run: python scripts/official-v426/prepare_official.py --output promotion
+      - name: Publish required metadata and official release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v426" --jq .id)
+          if [ "$release_id" != "468353274" ]; then
+            echo 'Unexpected release identity; refusing to modify another release.'
+            exit 1
+          fi
+          gh release upload v426 promotion/latest.json promotion/validation.json \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" \
+            -F prerelease=false -F draft=false -f make_latest=true \
+            -f 'name=War Wings Project Beta v426 - Official required update' \
+            -F body=@promotion/RELEASE_NOTES.md
+      - name: Verify official channel and mandatory feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > promotion/official-release.json
+          gh release download v426 --repo "$GITHUB_REPOSITORY" \
+            --pattern latest.json --dir promotion/readback
+          python - <<'PY'
+          import json,time,urllib.request
+          from pathlib import Path
+          release=json.loads(Path('promotion/official-release.json').read_text())
+          feed=json.loads(Path('promotion/readback/latest.json').read_text())
+          assert release['tag_name']=='v426' and not release['prerelease'] and not release['draft']
+          assert feed['latest_version']==426 and feed['minimum_version']==426 and feed['mandatory'] is True
+          assert feed['apk']['sha256']=='c01564ed1d3955a5be00fa28cbeaa6a20304c705cbff66a40165c7a9145f9234'
+          url='https://github.com/maak27272/War-Wings-Updates/releases/latest/download/latest.json'
+          for attempt in range(6):
+              request=urllib.request.Request(url,headers={'Cache-Control':'no-cache'})
+              with urllib.request.urlopen(request,timeout=30) as response:
+                  actual=json.load(response)
+              if actual['latest_version']==426 and actual['minimum_version']==426 and actual['mandatory'] is True:
+                  break
+              time.sleep(5)
+          else:
+              raise AssertionError('The native updater URL has not received the mandatory v426 feed')
+          print('v426 is the official required update; APK preserved.')
+          PY

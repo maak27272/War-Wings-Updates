@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "package": "com.tencent.warwings2",
+  "latest_version": 426,
+  "minimum_version": 426,
+  "mandatory": true,
+  "published": true,
+  "apk": {
+    "name": "War_Wings_Restoration_v426_WORLD_FLAGS_FIRMADA.apk",
+    "bytes": 87732480,
+    "sha256": "c01564ed1d3955a5be00fa28cbeaa6a20304c705cbff66a40165c7a9145f9234",
+    "url": "https://github.com/maak27272/War-Wings-Updates/releases/download/v426/War_Wings_Restoration_v426_WORLD_FLAGS_FIRMADA.apk"
+  },
+  "data": {
+    "name": "War_Wings_Data_v373.wwdata",
+    "bytes": 806396531,
+    "sha256": "c019677679c9d133ea74b2ebbe6c33292088e95da844591636b74b1c864e51b0",
+    "url": "https://github.com/maak27272/War-Wings-Updates/releases/download/v388/War_Wings_Data_v373.wwdata",
+    "id": "23a07a0bdadf645dbddcad41d5cf5d5d0275a851f7d5c98b8f7903b6b4344a00"
+  },
+  "notes": "Official required v426 update: squadron ranking, member contributions (+30 win / -15 loss), squadron level progression and 250 country/territory flags. Install as an update to keep the existing account and game data."
+}
