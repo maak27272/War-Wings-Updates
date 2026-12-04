@@ -1,15 +1,15 @@
 {
   "format": 1,
   "package": "com.tencent.warwings2",
-  "latest_version": 426,
-  "minimum_version": 426,
+  "latest_version": 434,
+  "minimum_version": 434,
   "mandatory": true,
   "published": true,
   "apk": {
-    "name": "War_Wings_Restoration_v426_WORLD_FLAGS_FIRMADA.apk",
-    "bytes": 87732480,
-    "sha256": "c01564ed1d3955a5be00fa28cbeaa6a20304c705cbff66a40165c7a9145f9234",
-    "url": "https://github.com/maak27272/War-Wings-Updates/releases/download/v426/War_Wings_Restoration_v426_WORLD_FLAGS_FIRMADA.apk"
+    "name": "War_Wings_Restoration_v434_TDM_FIRMADA.apk",
+    "bytes": 88355166,
+    "sha256": "eebab2ff82dc7b00d84c416c7a118e696c5249dfe23a9722de32c82464fc5087",
+    "url": "https://github.com/maak27272/War-Wings-Updates/releases/download/v434/War_Wings_Restoration_v434_TDM_FIRMADA.apk"
   },
   "data": {
     "name": "War_Wings_Data_v373.wwdata",
@@ -18,5 +18,5 @@
     "url": "https://github.com/maak27272/War-Wings-Updates/releases/download/v388/War_Wings_Data_v373.wwdata",
     "id": "23a07a0bdadf645dbddcad41d5cf5d5d0275a851f7d5c98b8f7903b6b4344a00"
   },
-  "notes": "Official required v426 update: squadron ranking, member contributions (+30 win / -15 loss), squadron level progression and 250 country/territory flags. Install as an update to keep the existing account and game data."
+  "notes": "v434: profile aircraft history, total and weekly squadron activity points, five-minute squadron refresh, 41 squadron emblems, top-50 League title, online-player indicator and Formation coming soon. Existing game resources retained."
 }
